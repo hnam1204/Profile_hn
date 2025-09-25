@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏁 Đua Con Vịt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a23, #1e1b4b, #2e1065, #4c1d95);
+            background-size: 400%;
+            animation: cosmicGlow 15s ease infinite;
+            color: #f1f5f9;
+            padding: 40px 15px;
+            overflow-x: hidden;
+            position: relative;
+            z-index: 1;
+            user-select: none;
+        }
+
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: transparent;
+        }
+
+        .main-section {
+            max-width: 1000px;
+            margin: 0 auto 60px;
+            padding: 50px 40px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 1s ease, box-shadow 1s ease;
+            animation: slideUp 3s ease-in-out;
+            box-shadow: 0 20px 60px rgba(255, 255, 255, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .main-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 1.2s ease;
+        }
+
+        .main-section:hover {
+            transform: translateY(-20px) scale(1.03) rotateX(5deg);
+            box-shadow: 0 30px 80px rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .main-section:hover::before {
+            left: 100%;
+        }
+
+        .main-section h1 {
+            text-shadow: 0 3px 15px rgba(255, 255, 255, 0.6);
+            animation: mainGlow 4s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+
+        canvas {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(249, 115, 22, 0.5);
+            margin: 20px auto;
+            display: block;
+        }
+
+        .game-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .game-btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #3b82f6, #a855f7);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 700;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            min-width: 150px;
+        }
+
+        .game-btn:disabled {
+            background: linear-gradient(45deg, #6b7280, #9ca3af);
+            cursor: not-allowed;
+        }
+
+        .game-btn.selected {
+            background: linear-gradient(45deg, #f59e0b, #ef4444);
+            transform: scale(1.1);
+        }
+
+        .game-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            transition: left 0.5s ease;
+        }
+
+        .game-btn:hover:not(:disabled)::after {
+            left: 100%;
+        }
+
+        .game-btn:hover:not(:disabled) {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-status {
+            font-size: 1.5em;
+            margin: 20px 0;
+            text-shadow: 0 3px 15px rgba(249, 115, 22, 0.6);
+            animation: recipeGlow 4s ease-in-out infinite;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 2500;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e3a8a, #7c3aed);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: #ffffff;
+            font-size: 1.5em;
+            font-weight: 700;
+            box-shadow: 0 20px 70px rgba(0, 0, 0, 0.6);
+            animation: popInFancy 0.8s ease-in-out, neonGlow 2s ease-in-out infinite;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .modal-content p {
+            margin-bottom: 30px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #f59e0b, #ef4444);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 700;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            margin: 10px;
+        }
+
+        .modal-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            transition: left 0.5s ease;
+        }
+
+        .modal-btn:hover::after {
+            left: 100%;
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            color: #ffffff;
+            font-size: 1.4em;
+            font-weight: 700;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 5s ease-in-out;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .main-section {
+                padding: 30px 20px;
+            }
+            canvas {
+                width: 300px;
+                height: 300px;
+            }
+            .game-status {
+                font-size: 1.2em;
+            }
+            .game-btn, .modal-btn {
+                padding: 12px 25px;
+                font-size: 1em;
+                min-width: 120px;
+            }
+            .game-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            .modal-content {
+                padding: 20px;
+                font-size: 1.2em;
+            }
+        }
+
+        @keyframes cosmicGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes slideUp {
+            0% { transform: translateY(100px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes mainGlow {
+            0% { text-shadow: 0 3px 15px rgba(255, 255, 255, 0.6); }
+            50% { text-shadow: 0 3px 25px rgba(255, 255, 255, 0.8); }
+            100% { text-shadow: 0 3px 15px rgba(255, 255, 255, 0.6); }
+        }
+
+        @keyframes recipeGlow {
+            0% { text-shadow: 0 3px 15px rgba(249, 115, 22, 0.6); }
+            50% { text-shadow: 0 3px 25px rgba(249, 115, 22, 0.8); }
+            100% { text-shadow: 0 3px 15px rgba(249, 115, 22, 0.6); }
+        }
+
+        @keyframes popInFancy {
+            0% { transform: scale(0.8); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes neonGlow {
+            0% { box-shadow: 0 15px 50px rgba(59, 130, 246, 0.7), 0 0 20px rgba(168, 85, 247, 0.5); }
+            50% { box-shadow: 0 15px 70px rgba(59, 130, 246, 0.9), 0 0 30px rgba(168, 85, 247, 0.7); }
+            100% { box-shadow: 0 15px 50px rgba(59, 130, 246, 0.7), 0 0 20px rgba(168, 85, 247, 0.5); }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=JetBrains+Mono&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+</head>
+
+<body>
+    <div id="content">
+        <div class="main-section">
+            <h1>🏁 Đua Con Vịt</h1>
+            <p class="game-status" id="gameStatus">Chọn một con vịt và bắt đầu cuộc đua!</p>
+            <canvas id="raceCanvas" width="600" height="400"></canvas>
+            <div class="game-controls">
+                <button class="game-btn" id="redDuck" onclick="selectDuck(0)">Vịt Đỏ</button>
+                <button class="game-btn" id="blueDuck" onclick="selectDuck(1)">Vịt Xanh Dương</button>
+                <button class="game-btn" id="greenDuck" onclick="selectDuck(2)">Vịt Xanh Lá</button>
+                <button class="game-btn" id="yellowDuck" onclick="selectDuck(3)">Vịt Vàng</button>
+                <button class="game-btn" id="startButton" onclick="startRace()" disabled>Bắt Đầu Đua</button>
+                <button class="game-btn" onclick="window.location.href='index.html'">Quay Lại</button>
+            </div>
+        </div>
+        <div class="modal" id="resultModal">
+            <div class="modal-content">
+                <p id="resultMessage"></p>
+                <button class="modal-btn" onclick="resetRace()">Chơi Lại</button>
+                <button class="modal-btn" onclick="window.location.href='index.html'">Quay Lại</button>
+            </div>
+        </div>
+        <div class="footer"><span>hnam:>></span></div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('raceCanvas');
+        const ctx = canvas.getContext('2d');
+        const status = document.getElementById('gameStatus');
+        const startButton = document.getElementById('startButton');
+        const resultModal = document.getElementById('resultModal');
+        const resultMessage = document.getElementById('resultMessage');
+        const duckButtons = [
+            document.getElementById('redDuck'),
+            document.getElementById('blueDuck'),
+            document.getElementById('greenDuck'),
+            document.getElementById('yellowDuck')
+        ];
+
+        const ducks = [
+            { x: 0, color: '#ef4444', name: 'Vịt Đỏ' },
+            { x: 0, color: '#3b82f6', name: 'Vịt Xanh Dương' },
+            { x: 0, color: '#16a34a', name: 'Vịt Xanh Lá' },
+            { x: 0, color: '#f59e0b', name: 'Vịt Vàng' }
+        ];
+        let selectedDuck = null;
+        let racing = false;
+        const laneHeight = canvas.height / 4;
+        const finishLine = canvas.width - 50;
+
+        function drawTrack() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Draw lanes
+            for (let i = 0; i < 4; i++) {
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.2)';
+                ctx.fillRect(0, i * laneHeight, canvas.width, laneHeight);
+            }
+            // Draw finish line
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(finishLine, 0, 5, canvas.height);
+            // Draw ducks
+            ducks.forEach((duck, i) => {
+                ctx.fillStyle = duck.color;
+                ctx.beginPath();
+                ctx.arc(duck.x + 30, i * laneHeight + laneHeight / 2, 20, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '16px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText(duck.name, duck.x + 30, i * laneHeight + laneHeight / 2 + 5);
+            });
+        }
+
+        function selectDuck(index) {
+            if (racing) return;
+            selectedDuck = index;
+            duckButtons.forEach((btn, i) => {
+                btn.classList.toggle('selected', i === index);
+            });
+            startButton.disabled = false;
+            status.textContent = `Bạn đã chọn: ${ducks[index].name}`;
+        }
+
+        function startRace() {
+            if (racing || selectedDuck === null) return;
+            racing = true;
+            startButton.disabled = true;
+            duckButtons.forEach(btn => btn.disabled = true);
+            status.textContent = 'Cuộc đua đang diễn ra...';
+
+            ducks.forEach(duck => duck.x = 0);
+            const speeds = ducks.map(() => 2 + Math.random() * 3);
+
+            function animate() {
+                let winner = null;
+                ducks.forEach((duck, i) => {
+                    duck.x += speeds[i] * (0.8 + Math.random() * 0.4);
+                    if (duck.x >= finishLine) {
+                        winner = i;
+                    }
+                });
+
+                drawTrack();
+
+                if (winner !== null) {
+                    const winMessage = `Người chiến thắng: ${ducks[winner].name}!`;
+                    const result = selectedDuck === winner ? 'Chúc mừng, bạn đã thắng!' : 'Rất tiếc, bạn đã thua!';
+                    resultMessage.textContent = `${winMessage}\n${result}`;
+                    resultModal.style.display = 'flex';
+                    racing = false;
+                } else {
+                    requestAnimationFrame(animate);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function resetRace() {
+            resultModal.style.display = 'none';
+            racing = false;
+            selectedDuck = null;
+            ducks.forEach(duck => duck.x = 0);
+            duckButtons.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('selected');
+            });
+            startButton.disabled = true;
+            status.textContent = 'Chọn một con vịt và bắt đầu cuộc đua!';
+            drawTrack();
+        }
+
+        window.addEventListener('load', () => {
+            drawTrack();
+            particlesJS('particles', {
+                particles: {
+                    number: { value: 50, density: { enable: true, value_area: 800 } },
+                    color: { value: ['#ffffff', '#8b5cf6', '#ec4899'] },
+                    shape: { type: 'circle' },
+                    opacity: { value: 0.4, random: true },
+                    size: { value: 2.5, random: true },
+                    line_linked: { enable: true, distance: 120, color: '#8b5cf6', opacity: 0.3, width: 1 },
+                    move: { enable: true, speed: 1.5, direction: 'none', random: false, straight: false, out_mode: 'out', bounce: false }
+                },
+                interactivity: {
+                    detect_on: 'canvas',
+                    events: { onhover: { enable: true, mode: 'grab' }, onclick: { enable: true, mode: 'push' }, resize: true },
+                    modes: { grab: { distance: 180, line_linked: { opacity: 0.4 } }, push: { particles_nb: 3 } }
+                },
+                retina_detect: true
+            });
+        });
+    </script>
+</body>
+
+</html>
